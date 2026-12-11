@@ -67,6 +67,8 @@ button { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border);
 button:hover { background: #f9fafb; } .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); padding: 6px 12px; }
 .check { display: flex; gap: 8px; align-items: center; color: var(--muted); font-weight: 600; }
 .inline-form { display: flex; gap: 6px; align-items: center; } .inline-form select { padding: 6px 8px; } .inline-form button { padding: 6px 10px; }
+.form-error { color: var(--red); font-size: 12px; font-weight: 600; }
+.new-order { margin-bottom: 16px; }
 .empty { color: var(--muted); text-align: center; padding: 24px; }
 
 @media (max-width: 900px) {
