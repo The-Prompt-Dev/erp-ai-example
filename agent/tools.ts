@@ -2,6 +2,8 @@ import "server-only";
 import { tool } from "@openai/agents";
 import { z } from "zod";
 import { DomainError, getCtx, getServices, type Services } from "@/server";
+import type { Role } from "@/server/shared/ctx";
+import { can, type Permission } from "@/server/shared/permissions";
 import { CHANNELS, ORDER_STATUSES } from "@/server/orders/schema";
 import type { RunCtx } from "./run";
 import { fetchPage } from "./web";
@@ -13,7 +15,11 @@ interface ToolDef<P extends z.ZodObject> {
   description: string;
   parameters: P;
   run: (s: Services, ctx: Ctx, input: z.infer<P>) => Promise<unknown>;
+  /** Permiso que exige el servicio. Sin permiso = solo lectura. */
+  permiso?: Permission;
 }
+
+const PERMISO_DE = new Map<string, Permission>();
 
 /** Resumen corto de un resultado para el panel. */
 function summarize(out: unknown): string {
@@ -32,6 +38,7 @@ function summarize(out: unknown): string {
  * y todo queda en el registro de actividad. Los errores de dominio vuelven al modelo como texto.
  */
 function erpTool<P extends z.ZodObject>(def: ToolDef<P>) {
+  if (def.permiso) PERMISO_DE.set(def.name, def.permiso);
   return tool({
     name: def.name,
     description: def.description,
@@ -39,9 +46,10 @@ function erpTool<P extends z.ZodObject>(def: ToolDef<P>) {
     parameters: def.parameters as any,
     strict: true,
     async execute(input, rc) {
-      const { trace } = rc!.context as RunCtx;
+      const { trace, role } = rc!.context as RunCtx;
       try {
-        const out = await def.run(getServices(), getCtx("agent"), input as z.infer<P>);
+        // Actor "agent" con el rol del usuario: el agente nunca puede más que la persona que lo usa.
+        const out = await def.run(getServices(), getCtx("agent", role), input as z.infer<P>);
         trace.push({ tool: def.name, args: input, status: "ok", detail: summarize(out) });
         return typeof out === "string" ? out : JSON.stringify(out);
       } catch (e) {
@@ -73,15 +81,16 @@ export const ALL_TOOLS = [
       cliente_id: z.string().describe("Id del cliente, por ejemplo c1"), canal: z.enum(CHANNELS),
       lineas: z.array(z.object({ sku: z.string(), cantidad: z.number().int() })),
     }),
+    permiso: "orders.create",
     run: (s, ctx, i) => s.orders.create(ctx, { customerId: i.cliente_id, channel: i.canal, lines: i.lineas.map((l) => ({ sku: l.sku, quantity: l.cantidad })) }),
   }),
   erpTool({
     name: "cambiar_estado_pedido", description: "Cambia el estado de un pedido.",
-    parameters: z.object({ id, estado: z.enum(ORDER_STATUSES) }), run: (s, ctx, i) => s.orders.setStatus(ctx, { id: i.id, status: i.estado }),
+    parameters: z.object({ id, estado: z.enum(ORDER_STATUSES) }), permiso: "orders.setStatus", run: (s, ctx, i) => s.orders.setStatus(ctx, { id: i.id, status: i.estado }),
   }),
   erpTool({
     name: "cancelar_pedido", description: "Cancela un pedido.",
-    parameters: z.object({ id }), run: (s, ctx, i) => s.orders.cancel(ctx, i),
+    parameters: z.object({ id }), permiso: "orders.cancel", run: (s, ctx, i) => s.orders.cancel(ctx, i),
   }),
   erpTool({
     name: "listar_facturas", description: "Lista facturas. Estados: Paid, Pending, Overdue (vencida).",
@@ -91,11 +100,11 @@ export const ALL_TOOLS = [
   }),
   erpTool({
     name: "crear_factura", description: "Crea la factura de un pedido.",
-    parameters: z.object({ pedido_id: z.string() }), run: (s, ctx, i) => s.invoices.create(ctx, { orderId: i.pedido_id }),
+    parameters: z.object({ pedido_id: z.string() }), permiso: "invoices.create", run: (s, ctx, i) => s.invoices.create(ctx, { orderId: i.pedido_id }),
   }),
   erpTool({
     name: "marcar_factura_pagada", description: "Marca una factura como pagada.",
-    parameters: z.object({ id }), run: (s, ctx, i) => s.invoices.markPaid(ctx, i),
+    parameters: z.object({ id }), permiso: "invoices.markPaid", run: (s, ctx, i) => s.invoices.markPaid(ctx, i),
   }),
   erpTool({
     name: "listar_productos", description: "Lista productos del inventario.",
@@ -105,7 +114,7 @@ export const ALL_TOOLS = [
   }),
   erpTool({
     name: "ajustar_stock", description: "Suma (+) o resta (-) unidades de stock.",
-    parameters: z.object({ sku: z.string(), delta: z.number().int() }), run: (s, ctx, i) => s.inventory.adjustStock(ctx, i),
+    parameters: z.object({ sku: z.string(), delta: z.number().int() }), permiso: "inventory.adjustStock", run: (s, ctx, i) => s.inventory.adjustStock(ctx, i),
   }),
   erpTool({
     name: "listar_clientes", description: "Lista clientes con saldo pendiente.",
@@ -117,3 +126,13 @@ export const ALL_TOOLS = [
     parameters: z.object({ url: z.string() }), run: async (_s, _ctx, i) => fetchPage(i.url),
   }),
 ];
+
+/**
+ * Las herramientas que ve el modelo según el rol: si el rol no puede, la herramienta ni aparece.
+ * `sinFiltro` las muestra todas para enseñar que, aun así, el servicio responde "Forbidden".
+ * Solo para la demo: llega desde el navegador, igual que el usuario de prueba. En una app real el rol sale
+ * de la sesión en el servidor y esta opción no existe.
+ */
+export function toolsFor(role: Role, sinFiltro = false) {
+  return sinFiltro ? ALL_TOOLS : ALL_TOOLS.filter((t) => { const p = PERMISO_DE.get(t.name); return !p || can(role, p); });
+}

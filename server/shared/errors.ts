@@ -18,6 +18,9 @@ export class InsufficientStockError extends DomainError {
     super("InsufficientStock", `${sku}: need ${wanted}, only ${have} in stock`);
   }
 }
+export class ForbiddenError extends DomainError {
+  constructor(role: string, action: string) { super("Forbidden", `Role ${role} can't ${action}`); }
+}
 export class ConflictError extends DomainError {
   constructor(message: string) { super("Conflict", message); }
 }

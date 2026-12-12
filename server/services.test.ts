@@ -6,7 +6,7 @@ import type { Ctx } from "./shared/ctx";
 import { ConflictError, InsufficientStockError, InvalidTransitionError, NotFoundError, ValidationError } from "./shared/errors";
 
 const now = new Date("2026-12-11T12:00:00Z");
-const ctx: Ctx = { actor: "user", now };
+const ctx: Ctx = { actor: "user", now, role: "admin" };
 const setup = () => {
   const c = createContainer(buildSeed(now));
   return { c, s: createServices(c) };
@@ -96,5 +96,23 @@ describe("activity and dashboard", () => {
     const o = await s.dashboard.overview(ctx);
     expect(o.activity[0]).toMatchObject({ actor: "agent", action: "stock.adjusted", entityId: "SKU-001" });
     expect(o.kpis).toMatchObject({ overdueCount: 3, lowStock: 4, revenueCents: 1230000 });
+  });
+});
+
+describe("permissions (paso 3)", () => {
+  it("a read-only role can read but not change data, whoever calls", async () => {
+    const { s } = setup();
+    const lectura: Ctx = { ...ctx, actor: "agent", role: "lectura" };
+    expect((await s.invoices.list(lectura, { status: "Overdue" })).length).toBe(3);
+    await expect(s.invoices.markPaid(lectura, { id: "INV-2041" })).rejects.toMatchObject({ code: "Forbidden" });
+    await expect(s.orders.cancel(lectura, { id: "ORD-1042" })).rejects.toMatchObject({ code: "Forbidden" });
+    expect((await s.invoices.get(ctx, { id: "INV-2041" })).status).toBe("Overdue");
+  });
+
+  it("cartera can mark invoices paid but can't cancel orders", async () => {
+    const { s } = setup();
+    const cartera: Ctx = { ...ctx, role: "cartera" };
+    expect((await s.invoices.markPaid(cartera, { id: "INV-2041" })).status).toBe("Paid");
+    await expect(s.orders.setStatus(cartera, { id: "ORD-1042", status: "Cancelled" })).rejects.toMatchObject({ code: "Forbidden" });
   });
 });

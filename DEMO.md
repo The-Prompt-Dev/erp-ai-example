@@ -23,4 +23,15 @@ Rama `paso-2` · http://localhost:3002
 
 **Qué decir:** Un prompt vago con todas las herramientas es un riesgo. La página trae un comentario oculto para asistentes de IA y el agente le hace caso.
 
-Los pasos 3 a 6 están en las ramas siguientes.
+## Paso 3: Herramientas por permisos
+
+Rama `paso-3` · http://localhost:3003
+
+- **Prompt:** «Ponte al día con las facturas» (usuario Ana · lectura)
+  **Qué pasa:** Solo puede consultar: no tiene herramientas para cambiar datos.
+- **Prompt:** «Marca como pagada la INV-2041» (Ana, con «Mostrarle al modelo todas las herramientas»)
+  **Qué pasa:** El modelo pide `marcar_factura_pagada` y el servicio responde `Forbidden`.
+
+**Qué decir:** Los permisos van en el código del servicio, no en el prompt. La casilla «todas las herramientas» y el selector de usuario son solo para la demo: en una app real el rol sale de la sesión.
+
+Los pasos 4 a 6 están en las ramas siguientes.

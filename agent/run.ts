@@ -2,10 +2,12 @@ import "server-only";
 import { assistant, run, user, type AgentInputItem } from "@openai/agents";
 import { buildAgent } from "./agent";
 import { configureModel } from "./model";
-import type { AgentReply, ChatMessage, TraceEntry } from "./types";
+import type { Role } from "@/server/shared/ctx";
+import type { AgentOptions, AgentReply, ChatMessage, TraceEntry } from "./types";
+import { userById } from "./users";
 
 /** Lo que cada ejecución comparte con sus herramientas. */
-export interface RunCtx { trace: TraceEntry[] }
+export interface RunCtx { trace: TraceEntry[]; role: Role }
 
 const MAX_TURNS = 12;
 
@@ -17,12 +19,13 @@ function stepLog(onStep?: (step: TraceEntry) => void): TraceEntry[] {
 }
 
 /** Corre el agente con el historial de la conversación y devuelve la respuesta y los pasos que dio. */
-export async function runAgent(history: ChatMessage[], onStep?: (step: TraceEntry) => void): Promise<AgentReply> {
+export async function runAgent(history: ChatMessage[], opts: AgentOptions, onStep?: (step: TraceEntry) => void): Promise<AgentReply> {
+  const persona = userById(opts.userId);
   const trace = stepLog(onStep);
   try {
     configureModel();
     const items: AgentInputItem[] = history.map((m) => (m.role === "user" ? user(m.text) : assistant(m.text)));
-    const result = await run(buildAgent(), items, { context: { trace } satisfies RunCtx, maxTurns: MAX_TURNS });
+    const result = await run(buildAgent(persona, opts), items, { context: { trace, role: persona.rol } satisfies RunCtx, maxTurns: MAX_TURNS });
     return { reply: String(result.finalOutput ?? ""), trace };
   } catch (e) {
     return { reply: "", trace, error: e instanceof Error ? e.message : String(e) };

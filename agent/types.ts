@@ -2,6 +2,9 @@
 
 export interface ChatMessage { role: "user" | "assistant"; text: string }
 
+/** Con qué usuario se habla y si se le muestran al modelo todas las herramientas (para la demo del paso 3). */
+export interface AgentOptions { userId: string; sinFiltro: boolean }
+
 /** Un paso visible de la ejecución: qué herramienta pidió el modelo y qué pasó. */
 export interface TraceEntry {
   tool: string;

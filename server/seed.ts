@@ -8,7 +8,7 @@ export interface Seed { customers: Customer[]; products: Product[]; orders: Orde
 
 /** Demo data. Dates are relative to `now` so the demo never goes stale: one at-risk order, three overdue invoices, four low-stock items. */
 export function buildSeed(now: Date): Seed {
-  const day = (n: number) => dayOffset({ actor: "user", now }, n);
+  const day = (n: number) => dayOffset({ actor: "user", now, role: "admin" }, n);
   const line = (sku: string, quantity: number, unitPriceCents: number) => ({ sku, quantity, unitPriceCents });
   const order = (id: string, customerId: string, lines: Order["lines"], status: Order["status"], date: number, due: number, channel: Order["channel"]): Order =>
     ({ id, customerId, lines, status, date: day(date), dueDate: day(due), channel });
