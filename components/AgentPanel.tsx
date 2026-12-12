@@ -1,0 +1,100 @@
+"use client";
+import { ArrowCounterClockwise, PaperPlaneRight, Robot } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { streamAgent } from "@/lib/agent-stream";
+import type { ChatMessage, TraceEntry } from "@/agent/types";
+
+interface Turn extends ChatMessage { trace?: TraceEntry[]; error?: string }
+interface Props { paso: { n: number; titulo: string; idea: string }; model: string }
+
+const short = (v: unknown) => {
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  return s.length > 140 ? `${s.slice(0, 140)}…` : s;
+};
+
+function Trace({ steps }: { steps: TraceEntry[] }) {
+  if (!steps.length) return null;
+  return (
+    <ol className="agent-trace" aria-label="Pasos del agente">
+      {steps.map((t, i) => (
+        <li key={i} className={`agent-step agent-step--${t.status}`}>
+          <span className="agent-step-tool">{t.tool}</span>
+          <span className="agent-step-args">{short(t.args)}</span>
+          <span className="agent-step-detail">{t.status === "ok" ? "→ " : "✕ "}{t.detail}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Panel lateral del agente. Vive en la columna derecha reservada del layout (#aside-slot). */
+export default function AgentPanel({ paso, model }: Props) {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [live, setLive] = useState<TraceEntry[]>([]); // pasos que llegan mientras el agente trabaja
+  const [text, setText] = useState("");
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns, pending, live]);
+
+  function send() {
+    const q = text.trim();
+    if (!q || pending) return;
+    const history: Turn[] = [...turns, { role: "user", text: q }];
+    setTurns(history);
+    setText("");
+    setLive([]);
+    start(async () => {
+      const out = await streamAgent({ history: history.filter((t) => t.text).map(({ role, text }) => ({ role, text })) }, (step) => setLive((l) => [...l, step]));
+      setTurns([...history, { role: "assistant", text: out.reply, trace: out.trace, error: out.error }]);
+      router.refresh();
+    });
+  }
+
+  return (
+    <section className="agent-panel" aria-label="Asistente">
+      <header className="agent-head">
+        <div className="agent-title">
+          <Robot size={18} weight="regular" aria-hidden="true" />
+          <span>Asistente</span>
+          <span className="chip chip--accent">Paso {paso.n}</span>
+        </div>
+        <p className="agent-sub"><strong>{paso.titulo}.</strong> {paso.idea}</p>
+        <p className="agent-model">{model}</p>
+      </header>
+
+      <div className="agent-log" aria-live="polite">
+        {turns.length === 0 && <p className="agent-empty">Escribe un pedido, por ejemplo: «¿Qué facturas están vencidas?»</p>}
+        {turns.map((t, i) => (
+          <div key={i} className={`agent-msg agent-msg--${t.role}`}>
+            {t.trace && <Trace steps={t.trace} />}
+            {t.text && <p className="agent-text">{t.text}</p>}
+            {t.error && <p className="agent-error">{t.error}</p>}
+          </div>
+        ))}
+        {pending && <Trace steps={live} />}
+        {pending && <p className="agent-thinking">Pensando…</p>}
+        <div ref={end} />
+      </div>
+
+      <form className="agent-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <textarea
+          className="agent-input" rows={3} value={text} placeholder="Pídele algo al asistente"
+          aria-label="Mensaje para el asistente"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
+        />
+        <div className="agent-actions">
+          <button type="button" className="btn btn--sm" onClick={() => setTurns([])} disabled={pending || !turns.length}>
+            <ArrowCounterClockwise size={14} aria-hidden="true" /> Nueva
+          </button>
+          <button type="submit" className="btn btn--sm btn--accent" disabled={pending || !text.trim()}>
+            <PaperPlaneRight size={14} aria-hidden="true" /> Enviar
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
