@@ -85,8 +85,8 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                 const canCancel = TRANSITIONS[o.status].includes("Cancelled");
                 return (
                   <tr key={o.id}>
-                    <td className="mono">{o.id}</td>
-                    <td>{o.customer.company}</td>
+                    <td><span className="mono">{o.id}</span><span className="cell-sub">creado {fmtDate(o.date)}</span></td>
+                    <td>{o.customer.company}<span className="cell-sub">{channelLabel[o.channel] ?? o.channel}</span></td>
                     <td className="wrap">{itemsLabel(o.lines)}</td>
                     <td>{fmtDate(o.dueDate)}</td>
                     <td className="num">{fmtCents(o.totalCents)}</td>

@@ -12,6 +12,7 @@ Rediseño visual y de idioma sobre la capa de servicios de David (`ee1d08f`, `se
 - "En riesgo" es derivado: en la cola "Requiere atención" el botón del pedido es la siguiente transición permitida (por ejemplo "Marcar enviado"), que es lo que lo resuelve.
 - Pedidos en español con lo que trajo la capa de servicios: crear pedido, cambiar estado solo a transiciones permitidas, cancelar y facturar.
 - Resumen con panel "Actividad reciente" (registro de servicios, con actor Usuario o Agente).
+- Tabla de pedidos: la fecha de creación y el canal vuelven como segunda línea bajo el pedido y el cliente, sin columnas extra, para que quepan las acciones a 1280 px.
 - Nombres de producto, categorías, meses y acciones del registro traducidos en `lib/labels.ts`; la semilla sigue en inglés.
 - `vitest.config.mts`: el alias de `server-only` usaba `URL.pathname`, que en Windows y en rutas con espacios da una ruta inválida (`/D:/...%20...`); ahora usa `fileURLToPath`. Antes: 0 pruebas ejecutadas en Windows; después: 11 de 11.
 

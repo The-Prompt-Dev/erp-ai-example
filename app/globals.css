@@ -244,6 +244,8 @@ input[type="number"].qty {
 .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); padding-block: var(--s-1); max-width: 220px; }
 .row-actions select { height: 28px; max-width: 132px; }
 td.wrap { min-width: 200px; line-height: 1.35; padding-block: var(--s-2); }
+/* Dato secundario bajo el principal (fecha del pedido, canal): sin columna extra. */
+.cell-sub { display: block; margin-top: 2px; color: var(--ink-3); font-family: var(--font-sans); font-size: 12px; white-space: nowrap; }
 
 /* ---------- Actividad reciente ---------- */
 .activity { margin-top: var(--s-4); }
