@@ -2,6 +2,16 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.3.0 - 2026-12-12
+
+Paso 1 de la charla: agente solo.
+
+- Streaming: `POST /api/agent` (`app/api/agent/route.ts`) envía cada paso del agente apenas ocurre y el panel lo muestra en vivo (`lib/agent-stream.ts`). `DEMO.md` con el guion del paso.
+- Panel lateral del asistente en la columna derecha (`components/AgentPanel.tsx`) con la conversación y los pasos que da el agente.
+- Agente con el Agents SDK de OpenAI (`@openai/agents`) y `OPENAI_API_KEY` (API Responses); si solo hay `OPENROUTER_API_KEY`, usa OpenRouter (Chat Completions). Tracing apagado. Modelo por defecto `gpt-6-luna`, configurable con `AGENT_MODEL`.
+- Sin herramientas a propósito: no puede ver el ERP. Server Action `askAgent` en `lib/agent-actions.ts`.
+- `.env.example` con `OPENAI_API_KEY`; la key va en `.env.local`, que no se sube.
+
 ## 0.2.0 - 2026-12-11
 
 Rediseño visual y de idioma sobre la capa de servicios de David (`ee1d08f`, `server/`). Sin agente todavía. La lógica de negocio, los datos y los Server Actions son los de esa capa; este cambio es de presentación, salvo la corrección de `vitest.config.mts`.

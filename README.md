@@ -2,7 +2,7 @@
 
 ERP de demostración para una charla. Sin inicio de sesión y sin base de datos real. Versión **0.2.0** (rediseño visual y de idioma).
 
-**Todavía no hay agente.** Esta versión solo contiene el ERP; no hay UI ni código de agente (el agente se conectará más adelante).
+**Agente: paso 1 de 6** (rama `paso-1`). El panel derecho es un asistente hecho con el Agents SDK de OpenAI; la key va en `.env.local` (ver `.env.example`). Guion de la demo con los prompts de cada paso: [`DEMO.md`](DEMO.md).
 
 Los datos viven en memoria del servidor, detrás de una capa de servicios y repositorios como la de una app real (`server/`, ver `AGENTS.md`). Las páginas y los Server Actions (`lib/actions.ts`) solo llaman a los servicios, que aplican las reglas de negocio: máquina de estados de pedidos, reserva de stock, una factura por pedido, pagar una sola vez, sin cancelar después de enviar. El dinero se guarda en centavos enteros y "Vencida" / "En riesgo" se calculan con la fecha de hoy. "Restablecer datos de demostración" (barra lateral) restaura la semilla (`server/seed.ts`, con fechas relativas a hoy): un pedido en riesgo, tres facturas vencidas y cuatro productos con stock bajo. Cada cambio queda en el registro de actividad, con quién lo hizo (usuario o agente).
 

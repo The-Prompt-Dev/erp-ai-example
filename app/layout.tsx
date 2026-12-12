@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import { Toaster } from "sonner";
+import AgentPanel from "@/components/AgentPanel";
 import BuildInfo from "@/components/BuildInfo";
+import { MODEL } from "@/agent/model";
+import { PASO } from "@/agent/paso";
 import Nav from "@/components/Nav";
 import ResetButton from "@/components/ResetButton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -25,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="skip" href="#contenido">Saltar al contenido</a>
-        <div className="shell" data-aside="closed">
+        <div className="shell" data-aside="open">
           <aside className="sidebar">
             <div className="brand">
               <span className="brand-name"><span className="brand-mark" aria-hidden="true" />Northstar</span>
@@ -40,8 +43,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </aside>
           <main className="main" id="contenido">{children}</main>
-          {/* Columna derecha reservada para un panel lateral. Vacía a propósito. */}
-          <div className="aside-slot" id="aside-slot" />
+          {/* Columna derecha: el panel del agente. */}
+          <div className="aside-slot" id="aside-slot">
+            <AgentPanel paso={PASO} model={MODEL} />
+          </div>
         </div>
         {/* Un solo Toaster. La sombra es la única de la interfaz: es un elemento flotante. */}
         <Toaster
