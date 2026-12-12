@@ -1,11 +1,12 @@
-import type { Product } from "@/lib/db";
 import { fmtNumber } from "@/lib/format";
+import { productLabel } from "@/lib/labels";
+import type { ProductView } from "@/server/inventory/schema";
 
 /**
  * Stock vs punto de reorden. Cada barra llega al doble de SU punto de reorden
  * (la marca vertical está al 50 %), así se comparan productos con escalas muy distintas.
  */
-export default function StockChart({ products }: { products: Product[] }) {
+export default function StockChart({ products }: { products: ProductView[] }) {
   const rows = [...products].sort((a, b) => a.stock / a.reorderAt - b.stock / b.reorderAt);
   return (
     <section className="panel" aria-labelledby="stock-title">
@@ -16,16 +17,16 @@ export default function StockChart({ products }: { products: Product[] }) {
       <div className="chart-body">
         <ul className="bullets">
           {rows.map((p) => {
-            const low = p.stock <= p.reorderAt;
+            const name = productLabel(p.sku, p.name);
             const pct = Math.min(p.stock / (p.reorderAt * 2), 1) * 100;
             return (
               <li key={p.sku}>
                 <div className="bullet-top">
-                  <span><span className="mono faint">{p.sku}</span> {p.name}</span>
+                  <span><span className="mono faint">{p.sku}</span> {name}</span>
                   <span className="num">{fmtNumber(p.stock)} de {fmtNumber(p.reorderAt)}</span>
                 </div>
-                <div className="bullet-track" role="img" aria-label={`${p.name}: ${p.stock} unidades, punto de reorden ${p.reorderAt}${low ? ", stock bajo" : ""}`}>
-                  <span className={`bullet-fill${low ? " bullet-fill--low" : ""}`} style={{ width: `${pct}%` }} />
+                <div className="bullet-track" role="img" aria-label={`${name}: ${p.stock} unidades, punto de reorden ${p.reorderAt}${p.low ? ", stock bajo" : ""}`}>
+                  <span className={`bullet-fill${p.low ? " bullet-fill--low" : ""}`} style={{ width: `${pct}%` }} />
                   <span className="bullet-mark" />
                 </div>
               </li>

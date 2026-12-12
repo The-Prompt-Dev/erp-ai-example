@@ -1,14 +1,16 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useActionState } from "react";
 import { toast } from "sonner";
+import type { FormState } from "@/lib/form-state";
 
-type Action = (formData: FormData) => Promise<void>;
+type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 
 /**
- * Envuelve un Server Action existente en un <form action>. Avisa con Sonner al
- * terminar (o si falla). La firma del Server Action no cambia: recibe FormData.
- * `refresh`: vuelve a pedir la ruta actual al terminar. Respaldo para el botón de reinicio
- * (revalida el layout desde la barra lateral); con la pestaña al frente refresca igual sin él.
+ * Formulario ligado a un Server Action (lib/actions.ts). Si el servicio rechaza la
+ * operación (DomainError), muestra el mensaje en el propio formulario; si sale bien,
+ * avisa con Sonner. `refresh`: vuelve a pedir la ruta al terminar (respaldo del botón
+ * de reinicio, que revalida el layout desde la barra lateral).
  */
 export default function ActionForm({
   action,
@@ -26,20 +28,24 @@ export default function ActionForm({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [state, formAction, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
+    try {
+      const result = await action(prev, data);
+      if (!result.error) {
+        if (refresh) router.refresh();
+        if (success) toast.success(success);
+      }
+      return result;
+    } catch {
+      toast.error(failure);
+      return {};
+    }
+  }, {});
+
   return (
-    <form
-      className={className}
-      action={async (formData: FormData) => {
-        try {
-          await action(formData);
-          if (refresh) router.refresh();
-          if (success) toast.success(success);
-        } catch {
-          toast.error(failure);
-        }
-      }}
-    >
+    <form action={formAction} className={className} aria-busy={pending}>
       {children}
+      {state.error && <span className="form-error" role="alert">{state.error}</span>}
     </form>
   );
 }

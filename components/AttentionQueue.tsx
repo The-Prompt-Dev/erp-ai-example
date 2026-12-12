@@ -1,16 +1,19 @@
 import { ViewTransition } from "react";
 import { adjustStock, markInvoicePaid, setOrderStatus } from "@/lib/actions";
-import type { Invoice, Order, Product } from "@/lib/db";
-import { fmtDate, fmtMoney } from "@/lib/format";
+import { fmtCents, fmtDate } from "@/lib/format";
+import { itemsLabel, orderActionLabel, orderStatusChip, productLabel } from "@/lib/labels";
+import type { ProductView } from "@/server/inventory/schema";
+import type { InvoiceView } from "@/server/invoices/schema";
+import { TRANSITIONS, type OrderView } from "@/server/orders/schema";
 import ActionForm from "./ActionForm";
 import AnimatedNumber from "./AnimatedNumber";
 import StatusChip from "./StatusChip";
 import SubmitButton from "./SubmitButton";
 
 interface Props {
-  orders: (Order & { company: string })[];
-  invoices: (Invoice & { company: string })[];
-  products: Product[];
+  orders: OrderView[];
+  invoices: InvoiceView[];
+  products: ProductView[];
 }
 
 // Cada fila usa <ViewTransition>: al resolverse una excepción sale con fundido
@@ -25,7 +28,7 @@ function Row({ id, children }: { id: string; children: React.ReactNode }) {
 
 export default function AttentionQueue({ orders, invoices, products }: Props) {
   const total = orders.length + invoices.length + products.length;
-  const overdueTotal = invoices.reduce((s, i) => s + i.amount, 0);
+  const overdueTotal = invoices.reduce((s, i) => s + i.amountCents, 0) / 100;
 
   return (
     <section className="panel" aria-labelledby="queue-title">
@@ -44,21 +47,27 @@ export default function AttentionQueue({ orders, invoices, products }: Props) {
         <div className="queue-group">
           <h3>Pedidos en riesgo <span className="faint">{orders.length}</span></h3>
           <ul>
-            {orders.map((o) => (
-              <Row key={o.id} id={o.id}>
-                <StatusChip type="order" status={o.status} />
-                <span className="queue-main">
-                  <span className="mono">{o.id}</span><span>{o.company}</span>
-                  <span>{o.item} · entrega {fmtDate(o.dueDate)}</span>
-                </span>
-                <span className="num">{fmtMoney(o.total)}</span>
-                <ActionForm className="queue-action" action={setOrderStatus} success={`Pedido ${o.id} pasó a en proceso.`}>
-                  <input type="hidden" name="id" value={o.id} />
-                  <input type="hidden" name="status" value="Processing" />
-                  <SubmitButton className="btn btn--sm btn--accent">Marcar en proceso</SubmitButton>
-                </ActionForm>
-              </Row>
-            ))}
+            {orders.map((o) => {
+              // "En riesgo" se deriva de la fecha: solo se resuelve al avanzar el pedido (enviarlo).
+              const next = TRANSITIONS[o.status].find((t) => t !== "Cancelled");
+              return (
+                <Row key={o.id} id={o.id}>
+                  <StatusChip type="order" status="At risk" />
+                  <span className="queue-main">
+                    <span className="mono">{o.id}</span><span>{o.customer.company}</span>
+                    <span>{itemsLabel(o.lines)} · {orderStatusChip[o.status].label.toLowerCase()} · entrega {fmtDate(o.dueDate)}</span>
+                  </span>
+                  <span className="num">{fmtCents(o.totalCents)}</span>
+                  {next ? (
+                    <ActionForm className="queue-action" action={setOrderStatus} success={`Pedido ${o.id} pasó a ${orderStatusChip[next].label.toLowerCase()}.`}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <input type="hidden" name="status" value={next} />
+                      <SubmitButton className="btn btn--sm btn--accent">{orderActionLabel[next]}</SubmitButton>
+                    </ActionForm>
+                  ) : <span />}
+                </Row>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -75,10 +84,10 @@ export default function AttentionQueue({ orders, invoices, products }: Props) {
               <Row key={i.id} id={i.id}>
                 <StatusChip type="invoice" status={i.status} />
                 <span className="queue-main">
-                  <span className="mono">{i.id}</span><span>{i.company}</span>
+                  <span className="mono">{i.id}</span><span>{i.customer.company}</span>
                   <span>venció el {fmtDate(i.due)}</span>
                 </span>
-                <span className="num">{fmtMoney(i.amount)}</span>
+                <span className="num">{fmtCents(i.amountCents)}</span>
                 <ActionForm className="queue-action" action={markInvoicePaid} success={`Factura ${i.id} marcada como pagada.`}>
                   <input type="hidden" name="id" value={i.id} />
                   <SubmitButton className="btn btn--sm btn--accent">Marcar pagada</SubmitButton>
@@ -99,7 +108,7 @@ export default function AttentionQueue({ orders, invoices, products }: Props) {
                 <Row key={p.sku} id={p.sku}>
                   <StatusChip type="stock" status="low" />
                   <span className="queue-main">
-                    <span className="mono">{p.sku}</span><span>{p.name}</span>
+                    <span className="mono">{p.sku}</span><span>{productLabel(p.sku, p.name)}</span>
                     <span>{p.stock} en stock · reorden en {p.reorderAt}</span>
                   </span>
                   <span className="num faint">{p.supplier}</span>

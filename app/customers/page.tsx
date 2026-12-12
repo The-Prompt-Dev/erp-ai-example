@@ -1,28 +1,19 @@
-import { db } from "@/lib/db";
-import { fmtMoney } from "@/lib/format";
+import { fmtCents } from "@/lib/format";
 import { countryLabel, tierLabel } from "@/lib/labels";
+import { getCtx, getServices } from "@/server";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Clientes" };
 
-export default function Clientes() {
-  const d = db();
-  const rows = d.customers.map((c) => {
-    const orders = d.orders.filter((o) => o.customerId === c.id);
-    return {
-      c,
-      orderCount: orders.length,
-      orderValue: orders.reduce((s, o) => s + o.total, 0),
-      outstanding: d.invoices.filter((i) => i.customerId === c.id && i.status !== "Paid").reduce((s, i) => s + i.amount, 0),
-    };
-  });
+export default async function Clientes() {
+  const rows = await getServices().customers.list(getCtx());
   const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((s, r) => s + f(r), 0);
 
   return (
     <>
       <header className="page-head">
         <h1>Clientes</h1>
-        <p className="page-sub">{rows.length} cuentas · los totales se calculan con los pedidos y las facturas.</p>
+        <p className="page-sub">{rows.length} cuentas · los totales se calculan con los pedidos (sin cancelados) y las facturas.</p>
       </header>
 
       <div className="card">
@@ -35,16 +26,16 @@ export default function Clientes() {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ c, orderCount, orderValue, outstanding }) => (
+              {rows.map((c) => (
                 <tr key={c.id}>
                   <td className="td-strong">{c.company}</td>
                   <td>{c.name}</td>
                   <td className="muted">{c.email}</td>
                   <td>{countryLabel[c.country] ?? c.country}</td>
                   <td>{tierLabel[c.tier]}</td>
-                  <td className="num">{orderCount}</td>
-                  <td className="num">{fmtMoney(orderValue)}</td>
-                  <td className="num">{outstanding ? fmtMoney(outstanding) : "—"}</td>
+                  <td className="num">{c.orderCount}</td>
+                  <td className="num">{fmtCents(c.orderValueCents)}</td>
+                  <td className="num">{c.outstandingCents ? fmtCents(c.outstandingCents) : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -52,8 +43,8 @@ export default function Clientes() {
               <tr>
                 <td colSpan={5}>Total de {rows.length} clientes</td>
                 <td className="num">{sum((r) => r.orderCount)}</td>
-                <td className="num">{fmtMoney(sum((r) => r.orderValue))}</td>
-                <td className="num">{fmtMoney(sum((r) => r.outstanding))}</td>
+                <td className="num">{fmtCents(sum((r) => r.orderValueCents))}</td>
+                <td className="num">{fmtCents(sum((r) => r.outstandingCents))}</td>
               </tr>
             </tfoot>
           </table>

@@ -1,32 +1,19 @@
 "use client";
 import { Check } from "@phosphor-icons/react";
-import { toast } from "sonner";
 import { setOrderStatus } from "@/lib/actions";
-import type { OrderStatus } from "@/lib/db";
-import { orderStatusChip, orderStatuses } from "@/lib/labels";
+import { orderStatusChip } from "@/lib/labels";
+import type { OrderStatus } from "@/server/orders/schema";
+import ActionForm from "./ActionForm";
 import SubmitButton from "./SubmitButton";
 
-export default function OrderStatusForm({ id, status }: { id: string; status: OrderStatus }) {
+/** Lleva el pedido a uno de los estados permitidos por TRANSITIONS (sin cancelar: va aparte). */
+export default function OrderStatusForm({ id, next }: { id: string; next: OrderStatus[] }) {
+  if (next.length === 0) return null;
   return (
-    <form
-      className="inline-form"
-      action={async (formData: FormData) => {
-        const next = String(formData.get("status")) as OrderStatus;
-        if (next === status) {
-          toast(`Sin cambios en ${id}: ya estaba ${orderStatusChip[status].label.toLowerCase()}.`);
-          return;
-        }
-        try {
-          await setOrderStatus(formData);
-          toast.success(`Pedido ${id} pasó a ${orderStatusChip[next].label.toLowerCase()}.`);
-        } catch {
-          toast.error(`No se pudo actualizar el pedido ${id}.`);
-        }
-      }}
-    >
+    <ActionForm action={setOrderStatus} className="inline-form" success={`Pedido ${id} actualizado.`}>
       <input type="hidden" name="id" value={id} />
-      <select key={status} name="status" defaultValue={status} aria-label={`Nuevo estado del pedido ${id}`}>
-        {orderStatuses.map((s) => (
+      <select name="status" defaultValue={next[0]} aria-label={`Nuevo estado del pedido ${id}`}>
+        {next.map((s) => (
           <option key={s} value={s}>
             {orderStatusChip[s].label}
           </option>
@@ -35,6 +22,6 @@ export default function OrderStatusForm({ id, status }: { id: string; status: Or
       <SubmitButton className="btn btn--icon" label={`Guardar el estado del pedido ${id}`}>
         <Check size={16} weight="regular" aria-hidden="true" />
       </SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

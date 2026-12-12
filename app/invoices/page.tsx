@@ -3,23 +3,23 @@ import StatusChip from "@/components/StatusChip";
 import SubmitButton from "@/components/SubmitButton";
 import Tabs from "@/components/Tabs";
 import { markInvoicePaid } from "@/lib/actions";
-import { customerName, db, type InvoiceStatus } from "@/lib/db";
-import { fmtDate, fmtMoney } from "@/lib/format";
+import { fmtCents, fmtDate } from "@/lib/format";
 import { invoiceStatuses, invoiceTabLabel } from "@/lib/labels";
+import { getCtx, getServices } from "@/server";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Facturas" };
 
 export default async function Facturas({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status = "All" } = await searchParams;
-  const all = db().invoices;
+  const all = await getServices().invoices.list(getCtx());
   const rows = all.filter((i) => status === "All" || i.status === status);
-  const total = rows.reduce((s, i) => s + i.amount, 0);
+  const total = rows.reduce((s, i) => s + i.amountCents, 0);
 
   const href = (st: string) => (st === "All" ? "/invoices" : `/invoices?status=${st}`);
   const tabs = [
     { href: href("All"), label: "Todas", count: all.length, active: status === "All" },
-    ...invoiceStatuses.map((st: InvoiceStatus) => ({
+    ...invoiceStatuses.map((st) => ({
       href: href(st), label: invoiceTabLabel[st], count: all.filter((i) => i.status === st).length, active: status === st,
     })),
   ];
@@ -28,7 +28,7 @@ export default async function Facturas({ searchParams }: { searchParams: Promise
     <>
       <header className="page-head">
         <h1>Facturas</h1>
-        <p className="page-sub">{rows.length} de {all.length} facturas · al marcar una como pagada se actualiza el resumen.</p>
+        <p className="page-sub">{rows.length} de {all.length} facturas · "Vencida" se calcula con la fecha de hoy; al marcar una como pagada se actualiza el resumen.</p>
       </header>
 
       <Tabs items={tabs} label="Vistas de facturas" />
@@ -46,11 +46,11 @@ export default async function Facturas({ searchParams }: { searchParams: Promise
               {rows.map((i) => (
                 <tr key={i.id}>
                   <td className="mono">{i.id}</td>
-                  <td>{customerName(i.customerId)?.company}</td>
+                  <td>{i.customer.company}</td>
                   <td className="mono">{i.orderId}</td>
                   <td>{fmtDate(i.issued)}</td>
                   <td>{fmtDate(i.due)}</td>
-                  <td className="num">{fmtMoney(i.amount)}</td>
+                  <td className="num">{fmtCents(i.amountCents)}</td>
                   <td><StatusChip type="invoice" status={i.status} /></td>
                   <td>
                     {i.status !== "Paid" && (
@@ -65,7 +65,7 @@ export default async function Facturas({ searchParams }: { searchParams: Promise
             </tbody>
             {rows.length > 0 && (
               <tfoot>
-                <tr><td colSpan={5}>Total de {rows.length} {rows.length === 1 ? "factura" : "facturas"}</td><td className="num">{fmtMoney(total)}</td><td colSpan={2} /></tr>
+                <tr><td colSpan={5}>Total de {rows.length} {rows.length === 1 ? "factura" : "facturas"}</td><td className="num">{fmtCents(total)}</td><td colSpan={2} /></tr>
               </tfoot>
             )}
           </table>

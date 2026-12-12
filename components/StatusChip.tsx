@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import type { InvoiceStatus, OrderStatus } from "@/lib/db";
-import { invoiceStatusChip, orderStatusChip, stockChip, type ChipSpec, type StockState } from "@/lib/labels";
+import type { InvoiceStatus } from "@/server/invoices/schema";
+import { invoiceStatusChip, orderStatusChip, stockChip, type ChipSpec, type DisplayOrderStatus, type StockState } from "@/lib/labels";
 
 type Props =
-  | { type: "order"; status: OrderStatus }
+  | { type: "order"; status: DisplayOrderStatus }
   | { type: "invoice"; status: InvoiceStatus }
   | { type: "stock"; status: StockState };
 

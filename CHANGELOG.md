@@ -4,7 +4,16 @@ Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
 ## 0.2.0 - 2026-12-11
 
-Rediseño visual y de idioma. Sin cambios en los datos ni en la firma de los Server Actions. Sin agente todavía. Versión local sin publicar: la dirección visual se rehízo el mismo día tras revisarla Mauricio.
+Rediseño visual y de idioma sobre la capa de servicios de David (`ee1d08f`, `server/`). Sin agente todavía. La lógica de negocio, los datos y los Server Actions son los de esa capa; este cambio es de presentación, salvo la corrección de `vitest.config.mts`.
+
+### Integración con la capa de servicios
+- Las páginas leen de `getServices()` y los formularios usan las acciones `(prev, FormData) => FormState`; `ActionForm` muestra el error del dominio en el formulario y avisa del éxito con Sonner.
+- Dinero en centavos formateado al mostrarlo (`fmtCents`, "US$ 9.200"); `money()` queda como alias.
+- "En riesgo" es derivado: en la cola "Requiere atención" el botón del pedido es la siguiente transición permitida (por ejemplo "Marcar enviado"), que es lo que lo resuelve.
+- Pedidos en español con lo que trajo la capa de servicios: crear pedido, cambiar estado solo a transiciones permitidas, cancelar y facturar.
+- Resumen con panel "Actividad reciente" (registro de servicios, con actor Usuario o Agente).
+- Nombres de producto, categorías, meses y acciones del registro traducidos en `lib/labels.ts`; la semilla sigue en inglés.
+- `vitest.config.mts`: el alias de `server-only` usaba `URL.pathname`, que en Windows y en rutas con espacios da una ruta inválida (`/D:/...%20...`); ahora usa `fileURLToPath`. Antes: 0 pruebas ejecutadas en Windows; después: 11 de 11.
 
 ### Cambiado
 - Interfaz completa en español (es-CO): etiquetas, títulos, botones, avisos y textos descriptivos del seed (artículo, nombre de producto, categoría). Los IDs, SKU, valores de estado y cifras no cambian; los estados se muestran con mapas de etiquetas (`lib/labels.ts`).
@@ -13,7 +22,7 @@ Rediseño visual y de idioma. Sin cambios en los datos ni en la firma de los Ser
 - Tipografía Geist y Geist Mono (variables), autoalojadas con `@fontsource-variable` (no dependen de internet). Las cifras van en Geist con dígitos de ancho fijo y más grandes; la mono queda para IDs y SKU.
 - Barra lateral con iconos Phosphor y marca de texto; columna derecha reservada y vacía para un panel futuro.
 - Resumen: "Pedidos en curso" pasa a "Pedidos por despachar" y su conteo usa el mismo criterio que la suma (pendientes, en proceso y en riesgo). El gráfico de ingresos se rotula "serie de ejemplo" (es fijo en la semilla y no cambia con las acciones). Se quitó la tabla "Recent orders" de la versión base.
-- Versiones exactas de `next` 16.5.1, `react` y `react-dom` 19.3.1, `typescript` 7.0.2 y `@types/*` (antes `latest`); campo `engines` (Node >= 20.9).
+- Versiones exactas de `next` 16.5.1, `react` y `react-dom` 19.3.1, `typescript` 7.0.2, `zod` 4.6.7, `vitest` 5.1.2 y `@types/*` (antes `latest` o `^`); campo `engines` (Node >= 20.9).
 - Tablas con encabezado fijo, filas de 40 px, números a la derecha, IDs en mono, estados como chips de texto, fila de totales y pestañas de vistas con contador.
 - La tabla de pedidos ya no muestra las columnas "Fecha" (de creación) ni "Canal" para caber a 1280 px sin desplazamiento horizontal; los datos siguen en `lib/db.ts`.
 - Resumen: sin saludo ni fila de 4 KPI iguales. Banda de cifras jerarquizada, cola "Requiere atención" con acciones en línea, y dos gráficos SVG/CSS (ingresos por mes; stock vs punto de reorden).

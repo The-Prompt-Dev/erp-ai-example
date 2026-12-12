@@ -5,17 +5,19 @@ import StockCell from "@/components/StockCell";
 import SubmitButton from "@/components/SubmitButton";
 import Tabs from "@/components/Tabs";
 import { adjustStock } from "@/lib/actions";
-import { db, isLow } from "@/lib/db";
-import { fmtMoney } from "@/lib/format";
+import { fmtCents } from "@/lib/format";
+import { categoryLabel, productLabel } from "@/lib/labels";
+import { getCtx, getServices } from "@/server";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inventario" };
 
 export default async function Inventario({ searchParams }: { searchParams: Promise<{ q?: string; low?: string }> }) {
   const { q = "", low } = await searchParams;
-  const all = db().products;
-  const searched = all.filter((p) => `${p.sku} ${p.name} ${p.category} ${p.supplier}`.toLowerCase().includes(q.toLowerCase()));
-  const rows = searched.filter((p) => !low || isLow(p));
+  const ctx = getCtx();
+  const s = getServices();
+  const [searched, allCount] = await Promise.all([s.inventory.list(ctx, { q }), s.inventory.list(ctx).then((r) => r.length)]);
+  const rows = low ? searched.filter((p) => p.low) : searched;
 
   const href = (onlyLow: boolean) => {
     const p = new URLSearchParams();
@@ -29,14 +31,14 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
     <>
       <header className="page-head">
         <h1>Inventario</h1>
-        <p className="page-sub">{rows.length} de {all.length} productos · los botones − y + ajustan el stock simulado.</p>
+        <p className="page-sub">{rows.length} de {allCount} productos · los botones − y + reciben o retiran stock (nunca por debajo de 0).</p>
       </header>
 
       <Tabs
         label="Vistas de inventario"
         items={[
           { href: href(false), label: "Todos", count: searched.length, active: !low },
-          { href: href(true), label: "Stock bajo", count: searched.filter(isLow).length, active: Boolean(low) },
+          { href: href(true), label: "Stock bajo", count: searched.filter((p) => p.low).length, active: Boolean(low) },
         ]}
       />
 
@@ -59,12 +61,12 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
               {rows.map((p) => (
                 <tr key={p.sku}>
                   <td className="mono">{p.sku}</td>
-                  <td className="td-strong">{p.name}</td>
-                  <td>{p.category}</td>
+                  <td className="td-strong">{productLabel(p.sku, p.name)}</td>
+                  <td>{categoryLabel(p.category)}</td>
                   <td>{p.supplier}</td>
-                  <td className="num">{fmtMoney(p.price)}</td>
+                  <td className="num">{fmtCents(p.priceCents)}</td>
                   <StockCell stock={p.stock} reorderAt={p.reorderAt} />
-                  <td><StatusChip type="stock" status={isLow(p) ? "low" : "ok"} /></td>
+                  <td><StatusChip type="stock" status={p.low ? "low" : "ok"} /></td>
                   <td>
                     <span className="stepper">
                       <ActionForm action={adjustStock} failure={`No se pudo ajustar el stock de ${p.sku}.`}>

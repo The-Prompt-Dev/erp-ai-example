@@ -4,11 +4,12 @@ ERP de demostración para una charla. Sin inicio de sesión y sin base de datos 
 
 **Todavía no hay agente.** Esta versión solo contiene el ERP; no hay UI ni código de agente (el agente se conectará más adelante).
 
-Los datos viven en un mock en memoria del servidor (`lib/db.ts`). Los Server Actions de `lib/actions.ts` lo modifican: estado de un pedido, ajuste de stock (+/−), marcar una factura como pagada y "Restablecer datos de demostración" (barra lateral), que restaura la semilla: un pedido en riesgo, tres facturas vencidas y cuatro productos con stock bajo.
+Los datos viven en memoria del servidor, detrás de una capa de servicios y repositorios como la de una app real (`server/`, ver `AGENTS.md`). Las páginas y los Server Actions (`lib/actions.ts`) solo llaman a los servicios, que aplican las reglas de negocio: máquina de estados de pedidos, reserva de stock, una factura por pedido, pagar una sola vez, sin cancelar después de enviar. El dinero se guarda en centavos enteros y "Vencida" / "En riesgo" se calculan con la fecha de hoy. "Restablecer datos de demostración" (barra lateral) restaura la semilla (`server/seed.ts`, con fechas relativas a hoy): un pedido en riesgo, tres facturas vencidas y cuatro productos con stock bajo. Cada cambio queda en el registro de actividad, con quién lo hizo (usuario o agente).
 
 ## Stack
 
 - Next.js 16 (App Router) + React 19.3 + TypeScript, CSS plano. Sin Tailwind ni shadcn.
+- `zod` 4.6.7 (validación de entradas en los servicios) y `vitest` 5.1.2 (pruebas de servicios).
 - `@number-flow/react` 0.6.2 (cifras que cambian), `sonner` 2.0.8 (avisos), `@phosphor-icons/react` 2.1.10 (iconos).
 - Tipografía autoalojada con `@fontsource-variable`: Geist y Geist Mono. Salen del propio dominio (`/_next/static/media`), no dependen de internet.
 - Gráficos hechos a mano en SVG/CSS (sin librería de gráficos ni de tablas).
@@ -19,6 +20,7 @@ Los datos viven en un mock en memoria del servidor (`lib/db.ts`). Los Server Act
 npm ci                      # instala exactamente lo del package-lock.json
 npm run dev                 # http://localhost:3000 (desarrollo)
 npm run build && npm start  # ensayo de la charla (recomendado)
+npm test                    # pruebas de los servicios (vitest)
 ```
 
 Para la charla usa `npm run build && npm start`: es lo que se verificó. Los datos de demostración se reinician al reiniciar el servidor (o con el botón de la barra lateral). En un despliegue serverless pueden reiniciarse en frío.
@@ -30,7 +32,7 @@ Páginas: Resumen `/`, Pedidos `/orders`, Inventario `/inventory`, Facturas `/in
 - Dos temas: oscuro grafito con acento naranja (por defecto) y claro en blanco puro. Se cambian con el botón "Modo claro / Modo oscuro" de la barra lateral; la elección se guarda en el navegador. Todos los tokens (colores, tipografía, radios, espacios, movimiento) están en `app/tokens.css`; `app/globals.css` solo los consume.
 - Sin degradados ni sombras en el contenido (bordes de 1 px). La única sombra es la del aviso flotante de Sonner (`app/layout.tsx`).
 - Radios: 4 px chips y barras, 6 px botones e inputs, 8 px contenedores. Rejilla de 4 px. Base 15 px; tablas 14 px. Cifras del resumen en Geist de 36 y 22 px con dígitos de ancho fijo.
-- Los estados se muestran siempre como chip de texto. Sus valores internos no cambian (`At risk`, `Overdue`…); `lib/labels.ts` los traduce.
+- Los estados se muestran siempre como chip de texto. Sus valores internos no cambian (`Processing`, `Overdue`…); `lib/labels.ts` los traduce, igual que los nombres de producto y categorías de la semilla, que siguen en inglés.
 - Idioma: español de Colombia. Moneda (USD, como en la semilla) y fechas con `Intl` en `es-CO` (`lib/format.ts`).
 - El layout deja una columna derecha vacía (`#aside-slot`, `.shell[data-aside="open"]`) para un panel lateral futuro. No hay panel.
 - Pie de la barra lateral: versión, fecha de compilación y los primeros 7 caracteres del commit. Se calculan al compilar en `next.config.ts`; con cambios sin commit aparece "(local, con cambios)".

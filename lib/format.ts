@@ -40,3 +40,8 @@ export function fmtDateTime(iso: string): string {
 export function fmtLongToday(d = new Date()): string {
   return new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }).format(d);
 }
+
+/** Dinero en centavos enteros (como lo guardan los servicios) -> "US$ 9.200". */
+export const fmtCents = (cents: number) => fmtMoney(cents / 100);
+/** Alias de la capa de servicios (antes en-US). Mismo formato que el resto de la interfaz. */
+export const money = fmtCents;
