@@ -1,4 +1,5 @@
 import "server-only";
+import { fmtMoney } from "./format";
 
 export type OrderStatus = "Pending" | "Processing" | "Shipped" | "Delivered" | "At risk" | "Cancelled";
 export type InvoiceStatus = "Paid" | "Pending" | "Overdue";
@@ -20,24 +21,24 @@ const seed: Db = {
     { id: "c6", name: "Lucas Dubois", company: "Dubois Studio", email: "lucas@dubois.fr", country: "France", tier: "SMB" },
   ],
   orders: [
-    { id: "ORD-1042", customerId: "c1", item: "Industrial pumps ×12", quantity: 12, total: 18400, status: "At risk", date: "2026-11-28", dueDate: "2026-12-10", channel: "Direct" },
-    { id: "ORD-1041", customerId: "c2", item: "CNC controller units ×4", quantity: 4, total: 32900, status: "Processing", date: "2026-12-02", dueDate: "2026-12-18", channel: "Direct" },
-    { id: "ORD-1040", customerId: "c3", item: "POS terminals ×40", quantity: 40, total: 26800, status: "Shipped", date: "2026-11-24", dueDate: "2026-12-12", channel: "Partner" },
-    { id: "ORD-1039", customerId: "c4", item: "Fleet tracking kits ×80", quantity: 80, total: 15200, status: "Delivered", date: "2026-11-15", dueDate: "2026-11-29", channel: "Online" },
-    { id: "ORD-1038", customerId: "c5", item: "Medical sensor bundles ×25", quantity: 25, total: 21750, status: "Processing", date: "2026-12-05", dueDate: "2026-12-20", channel: "Direct" },
-    { id: "ORD-1037", customerId: "c6", item: "Workstation desks ×18", quantity: 18, total: 9900, status: "Pending", date: "2026-12-08", dueDate: "2026-12-22", channel: "Online" },
-    { id: "ORD-1036", customerId: "c1", item: "Spare valve assemblies ×60", quantity: 60, total: 7400, status: "Delivered", date: "2026-11-08", dueDate: "2026-11-20", channel: "Partner" },
-    { id: "ORD-1035", customerId: "c3", item: "Barcode scanners ×120", quantity: 120, total: 18100, status: "Cancelled", date: "2026-11-20", dueDate: "2026-12-01", channel: "Online" },
+    { id: "ORD-1042", customerId: "c1", item: "Bombas industriales ×12", quantity: 12, total: 18400, status: "At risk", date: "2026-11-28", dueDate: "2026-12-10", channel: "Direct" },
+    { id: "ORD-1041", customerId: "c2", item: "Unidades controladoras CNC ×4", quantity: 4, total: 32900, status: "Processing", date: "2026-12-02", dueDate: "2026-12-18", channel: "Direct" },
+    { id: "ORD-1040", customerId: "c3", item: "Terminales POS ×40", quantity: 40, total: 26800, status: "Shipped", date: "2026-11-24", dueDate: "2026-12-12", channel: "Partner" },
+    { id: "ORD-1039", customerId: "c4", item: "Kits de rastreo de flota ×80", quantity: 80, total: 15200, status: "Delivered", date: "2026-11-15", dueDate: "2026-11-29", channel: "Online" },
+    { id: "ORD-1038", customerId: "c5", item: "Paquetes de sensores médicos ×25", quantity: 25, total: 21750, status: "Processing", date: "2026-12-05", dueDate: "2026-12-20", channel: "Direct" },
+    { id: "ORD-1037", customerId: "c6", item: "Escritorios de oficina ×18", quantity: 18, total: 9900, status: "Pending", date: "2026-12-08", dueDate: "2026-12-22", channel: "Online" },
+    { id: "ORD-1036", customerId: "c1", item: "Conjuntos de válvulas de repuesto ×60", quantity: 60, total: 7400, status: "Delivered", date: "2026-11-08", dueDate: "2026-11-20", channel: "Partner" },
+    { id: "ORD-1035", customerId: "c3", item: "Lectores de código de barras ×120", quantity: 120, total: 18100, status: "Cancelled", date: "2026-11-20", dueDate: "2026-12-01", channel: "Online" },
   ],
   products: [
-    { sku: "SKU-001", name: "Industrial pump IP-200", category: "Machinery", stock: 8, reorderAt: 20, price: 1533, supplier: "HydroDynamics" },
-    { sku: "SKU-002", name: "CNC controller CX-4", category: "Electronics", stock: 42, reorderAt: 15, price: 8225, supplier: "PrecisionWorks" },
-    { sku: "SKU-003", name: "POS terminal PT-9", category: "Electronics", stock: 3, reorderAt: 25, price: 670, supplier: "PayCore" },
-    { sku: "SKU-004", name: "Fleet tracking kit FT-80", category: "Hardware", stock: 310, reorderAt: 100, price: 190, supplier: "Tracklabs" },
-    { sku: "SKU-005", name: "Medical sensor bundle MS-25", category: "Health", stock: 64, reorderAt: 30, price: 870, supplier: "MediSense" },
-    { sku: "SKU-006", name: "Ergonomic desk WD-18", category: "Furniture", stock: 12, reorderAt: 20, price: 550, supplier: "Nordic Oak" },
-    { sku: "SKU-007", name: "Spare valve assembly VA-60", category: "Machinery", stock: 480, reorderAt: 150, price: 123, supplier: "HydroDynamics" },
-    { sku: "SKU-008", name: "Barcode scanner BS-120", category: "Electronics", stock: 19, reorderAt: 40, price: 151, supplier: "Scanline" },
+    { sku: "SKU-001", name: "Bomba industrial IP-200", category: "Maquinaria", stock: 8, reorderAt: 20, price: 1533, supplier: "HydroDynamics" },
+    { sku: "SKU-002", name: "Controlador CNC CX-4", category: "Electrónica", stock: 42, reorderAt: 15, price: 8225, supplier: "PrecisionWorks" },
+    { sku: "SKU-003", name: "Terminal POS PT-9", category: "Electrónica", stock: 3, reorderAt: 25, price: 670, supplier: "PayCore" },
+    { sku: "SKU-004", name: "Kit de rastreo de flota FT-80", category: "Hardware", stock: 310, reorderAt: 100, price: 190, supplier: "Tracklabs" },
+    { sku: "SKU-005", name: "Paquete de sensores médicos MS-25", category: "Salud", stock: 64, reorderAt: 30, price: 870, supplier: "MediSense" },
+    { sku: "SKU-006", name: "Escritorio ergonómico WD-18", category: "Mobiliario", stock: 12, reorderAt: 20, price: 550, supplier: "Nordic Oak" },
+    { sku: "SKU-007", name: "Conjunto de válvula de repuesto VA-60", category: "Maquinaria", stock: 480, reorderAt: 150, price: 123, supplier: "HydroDynamics" },
+    { sku: "SKU-008", name: "Lector de código de barras BS-120", category: "Electrónica", stock: 19, reorderAt: 40, price: 151, supplier: "Scanline" },
   ],
   invoices: [
     { id: "INV-2041", customerId: "c1", orderId: "ORD-1036", amount: 7400, issued: "2026-11-21", due: "2026-12-05", status: "Overdue" },
@@ -61,7 +62,7 @@ export function db(): Db {
 export function resetDb() { globalThis.__erpDb = structuredClone(seed); }
 
 export const customerName = (id: string) => db().customers.find((c) => c.id === id);
-export const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+export const money = fmtMoney; // formato es-CO (ver lib/format.ts); misma firma que antes
 export const isLow = (p: Product) => p.stock <= p.reorderAt;
 
 export function stats() {
@@ -73,7 +74,7 @@ export function stats() {
     overdueAmount: d.invoices.filter((i) => i.status === "Overdue").reduce((s, i) => s + i.amount, 0),
     overdueCount: d.invoices.filter((i) => i.status === "Overdue").length,
     lowStock: d.products.filter(isLow).length,
-    monthly: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, idx) => ({
+    monthly: ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"].map((label, idx) => ({
       label,
       value: [42000, 58000, 51000, 69000, 64000, 82500][idx],
     })),
