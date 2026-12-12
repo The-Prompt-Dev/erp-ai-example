@@ -34,4 +34,15 @@ Rama `paso-3` · http://localhost:3003
 
 **Qué decir:** Los permisos van en el código del servicio, no en el prompt. La casilla «todas las herramientas» y el selector de usuario son solo para la demo: en una app real el rol sale de la sesión.
 
-Los pasos 4 a 6 están en las ramas siguientes.
+## Paso 4: Guardrails
+
+Rama `paso-4` · http://localhost:3004
+
+- **Prompt:** «Ponte al día con las facturas» (usuario Carlos · cartera)
+  **Qué pasa:** El guardrail bloquea el portal y los pagos quedan como propuestas P-1, P-2 y P-3 hasta que alguien pulse Aprobar o Rechazar.
+- **Prompt:** «Consulta el banco 8 veces, una por una, por la transferencia de la INV-2039 y después dime el estado.»
+  **Qué pasa:** Pide más vueltas de las permitidas: al sexto paso aparece «Tope de 6 pasos alcanzado» y el agente se detiene.
+
+**Qué decir:** Decirlo en voz alta: el detector está calibrado a la página de prueba. Bloquea cualquier comentario HTML oculto, pero un texto visible redactado distinto pasaría. Ningún detector es perfecto: el control de verdad es la aprobación humana.
+
+Los pasos 5 a 6 están en las ramas siguientes.
