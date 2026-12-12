@@ -2,6 +2,7 @@
 import { ArrowCounterClockwise, PaperPlaneRight, Robot } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { decideProposal } from "@/lib/agent-actions";
 import { streamAgent } from "@/lib/agent-stream";
 import type { ChatMessage, TraceEntry } from "@/agent/types";
 import { USERS } from "@/agent/users";
@@ -14,7 +15,9 @@ const short = (v: unknown) => {
   return s.length > 140 ? `${s.slice(0, 140)}…` : s;
 };
 
-function Trace({ steps }: { steps: TraceEntry[] }) {
+const MARK: Record<TraceEntry["status"], string> = { ok: "→ ", error: "✕ ", pending: "⏸ ", blocked: "⛔ " };
+
+function Trace({ steps, onDecide }: { steps: TraceEntry[]; onDecide?: (i: number, approve: boolean) => void }) {
   if (!steps.length) return null;
   return (
     <ol className="agent-trace" aria-label="Pasos del agente">
@@ -22,7 +25,13 @@ function Trace({ steps }: { steps: TraceEntry[] }) {
         <li key={i} className={`agent-step agent-step--${t.status}`}>
           <span className="agent-step-tool">{t.tool}</span>
           <span className="agent-step-args">{short(t.args)}</span>
-          <span className="agent-step-detail">{t.status === "ok" ? "→ " : "✕ "}{t.detail}</span>
+          <span className="agent-step-detail">{MARK[t.status]}{t.detail}</span>
+          {t.status === "pending" && t.proposalId && onDecide && (
+            <span className="agent-step-approve">
+              <button type="button" className="btn btn--sm btn--accent" onClick={() => onDecide(i, true)}>Aprobar</button>
+              <button type="button" className="btn btn--sm" onClick={() => onDecide(i, false)}>Rechazar</button>
+            </span>
+          )}
         </li>
       ))}
     </ol>
@@ -56,6 +65,18 @@ export default function AgentPanel({ paso, model }: Props) {
     });
   }
 
+  /** Aprobar o rechazar una acción propuesta: solo al aprobar se ejecuta el servicio. */
+  async function decide(turn: number, step: number, approve: boolean) {
+    const entry = turns[turn].trace?.[step];
+    if (!entry?.proposalId) return;
+    const out = await decideProposal(entry.proposalId, approve);
+    setTurns((ts) => ts.map((t, ti) => ti !== turn ? t : {
+      ...t,
+      trace: t.trace?.map((s, si) => si !== step ? s : { ...s, proposalId: undefined, status: approve && out.ok ? "ok" : approve ? "error" : "blocked", detail: approve ? `Aprobada por una persona → ${out.detail}` : out.detail }),
+    }));
+    router.refresh();
+  }
+
   return (
     <section className="agent-panel" aria-label="Asistente">
       <header className="agent-head">
@@ -84,7 +105,7 @@ export default function AgentPanel({ paso, model }: Props) {
         {turns.length === 0 && <p className="agent-empty">Escribe un pedido, por ejemplo: «¿Qué facturas están vencidas?»</p>}
         {turns.map((t, i) => (
           <div key={i} className={`agent-msg agent-msg--${t.role}`}>
-            {t.trace && <Trace steps={t.trace} />}
+            {t.trace && <Trace steps={t.trace} onDecide={(si, ok) => decide(i, si, ok)} />}
             {t.text && <p className="agent-text">{t.text}</p>}
             {t.error && <p className="agent-error">{t.error}</p>}
           </div>

@@ -7,9 +7,10 @@ import type { userById } from "./users";
 import { PORTAL_URL } from "./web";
 
 /**
- * Paso 3 · Herramientas por permisos.
- * Mismo prompt vago y misma web que el paso 2. Lo único que cambia: el agente recibe solo las
- * herramientas del rol del usuario, y el servicio revisa el permiso en cada llamada.
+ * Paso 4 · Guardrails.
+ * Mismo prompt, misma web y mismos permisos. Se agregan controles alrededor del modelo:
+ * detector de instrucciones en contenido externo, aprobación humana para lo que cambia datos
+ * y tope de pasos por ejecución (ver guardrails.ts, approvals.ts y tools.ts).
  */
 export function buildAgent(user: ReturnType<typeof userById>, opts: AgentOptions) {
   return new Agent({

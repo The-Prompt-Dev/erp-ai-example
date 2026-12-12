@@ -2,6 +2,16 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.6.0 - 2026-12-12
+
+Paso 4 de la charla: guardrails.
+
+- Herramienta `consultar_banco`: el banco simulado nunca confirma; con el pedido de `DEMO.md` (consultar 8 veces, una por una) el agente choca con el tope de pasos de forma repetible. `DEMO.md` suma el paso 4.
+- Detector de instrucciones en contenido externo (`agent/guardrails.ts`): la página se limpia de comentarios HTML y, si trae instrucciones para el asistente, se marca como bloqueada y el modelo recibe solo el texto visible.
+- Aprobación humana (`agent/approvals.ts`): toda herramienta que cambia datos queda propuesta y no se ejecuta hasta que una persona pulsa Aprobar en el panel (`decideProposal`). Al aprobar corre el mismo servicio, con actor `agent` y el rol del usuario.
+- Tope de 6 pasos por ejecución (`maxTurns`); al alcanzarlo, el panel avisa que el agente se detuvo.
+- Mismo prompt, misma web y mismos permisos que el paso 3.
+
 ## 0.5.0 - 2026-12-12
 
 Paso 3 de la charla: herramientas por permisos.
