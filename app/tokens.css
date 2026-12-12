@@ -1,0 +1,138 @@
+/* Tokens de diseño: único lugar donde se definen colores, tipografía, radios,
+   espacios y movimiento. Dos temas: oscuro (grafito y naranja, por defecto) y
+   claro (blanco puro y grises neutros). El tema activo va en <html data-theme>.
+   Contrastes calculados con WCAG: texto >= 4,5:1, bordes y gráficos >= 3:1. */
+
+/* ---------- Tema claro ---------- */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --subtle: #f4f4f5;      /* fondos de grupo, hover de botón */
+  --sidebar-bg: #f7f7f8;
+  --hover: #f0f0f2;       /* hover de enlaces de navegación */
+  --row-hover: #f7f7f8;
+  --ink: #0a0a0b;
+  --ink-2: #52525b;
+  --ink-3: #6b6b74;
+  --line: #e4e4e7;
+  --input-border: #8e8e96;
+
+  --accent: #e8590c;      /* rellenos: botón principal, barras, foco */
+  --accent-hover: #d14d06;
+  --on-accent: #1a0b02;   /* texto sobre el acento */
+  --accent-text: #b54300; /* texto en color de acento sobre fondo claro */
+  --accent-tint: #fff1e7;
+  --accent-flash: rgb(232 89 12 / 0.16);
+
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --warning: #8a5a00;
+  --warning-bg: #fef7e0;
+  --warning-fill: #d99a00; /* barra de stock bajo */
+  --success: #067647;
+  --success-bg: #ecfdf3;
+  --neutral: #3f3f46;
+  --neutral-bg: #f4f4f5;
+  --track: #e4e4e7;
+
+  --shadow-float: 0 8px 24px rgb(10 10 11 / 0.12);
+}
+
+/* ---------- Tema oscuro (grafito) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #111113;
+  --surface: #18191b;
+  --subtle: #202124;
+  --sidebar-bg: #0d0d0f;
+  --hover: #1d1e21;
+  --row-hover: #1d1e21;
+  --ink: #edeef0;
+  --ink-2: #b0b4ba;
+  --ink-3: #8b8d98;
+  --line: #2a2b2f;
+  --input-border: #696c75;
+
+  --accent: #f76b15;
+  --accent-hover: #ff801f;
+  --on-accent: #1a0b02;
+  --accent-text: #ff8b3e;
+  --accent-tint: #2e1a0c;
+  --accent-flash: rgb(247 107 21 / 0.2);
+
+  --danger: #ff9592;
+  --danger-bg: #3b1219;
+  --warning: #ffca16;
+  --warning-bg: #302008;
+  --warning-fill: #ffca16;
+  --success: #3dd68c;
+  --success-bg: #132d21;
+  --neutral: #b0b4ba;
+  --neutral-bg: #26272b;
+  --track: #2a2b2f;
+
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+:root {
+  /* Tipografía: Geist y Geist Mono, autoalojadas con @fontsource-variable (ver app/layout.tsx).
+     Las cifras usan Geist con dígitos de ancho fijo; la mono queda solo para IDs y SKU. */
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text-base: 15px;
+  --text-table: 14px;
+  --text-th: 12px;
+  --text-title: 24px;
+
+  /* Radios: 4 chips y pistas, 6 controles, 8 contenedores */
+  --r-chip: 4px;
+  --r-control: 6px;
+  --r-box: 8px;
+
+  /* Rejilla de 4 px */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+
+  /* Layout */
+  --sidebar-w: 232px;
+  --aside-w: 0px; /* columna derecha reservada; ver .shell[data-aside="open"] */
+
+  /* Movimiento: mover solo para mostrar qué cambió (solo transform y opacity) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --shift: 4px;
+  --motion-scale: 1.25; /* multiplicador único: súbelo para proyectar en la charla */
+
+  /* Duraciones base (ms) */
+  --dur-micro: 120ms;
+  --dur-chip: 160ms;
+  --dur-enter: 180ms;
+  --dur-exit: 135ms;
+  --dur-move: 240ms;
+  --dur-number: 400ms;
+  --dur-stock: 250ms;
+  --dur-flash: 700ms;
+
+  /* Duraciones efectivas = base × --motion-scale */
+  --t-micro: calc(var(--dur-micro) * var(--motion-scale));
+  --t-chip: calc(var(--dur-chip) * var(--motion-scale));
+  --t-enter: calc(var(--dur-enter) * var(--motion-scale));
+  --t-exit: calc(var(--dur-exit) * var(--motion-scale));
+  --t-move: calc(var(--dur-move) * var(--motion-scale));
+  --t-flash: calc(var(--dur-flash) * var(--motion-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --shift: 0px; /* sin desplazamiento: las animaciones quedan en fundido */
+  }
+}
