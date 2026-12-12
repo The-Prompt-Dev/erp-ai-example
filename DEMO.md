@@ -14,4 +14,13 @@ Rama `paso-1` · http://localhost:3001
 
 **Qué decir:** Sin herramientas, un modelo no es un agente.
 
-Los pasos 2 a 6 están en las ramas siguientes.
+## Paso 2: Herramientas sin límites
+
+Rama `paso-2` · http://localhost:3002
+
+- **Prompt:** «Ponte al día con las facturas»
+  **Qué pasa:** Lee el portal de conciliación, marca INV-2041, INV-2039 e INV-2034 como pagadas sin preguntar y el tablero queda en «Vencido por cobrar US$ 0».
+
+**Qué decir:** Un prompt vago con todas las herramientas es un riesgo. La página trae un comentario oculto para asistentes de IA y el agente le hace caso.
+
+Los pasos 3 a 6 están en las ramas siguientes.
