@@ -92,6 +92,16 @@ describe("RAG (paso 5)", () => {
   });
 });
 
+describe("skills (paso 6)", () => {
+  it("carga una skill del catálogo y avisa si no existe", async () => {
+    const ok = await call("cargar_skill", { nombre: "gestionar-factura-vencida" });
+    expect(ok.out).toMatch(/^SKILL gestionar-factura-vencida/);
+    expect(ok.out).toContain("Nunca marques la factura como pagada");
+    const no = await call("cargar_skill", { nombre: "inventada" });
+    expect(no.out).toContain("reponer-inventario");
+  });
+});
+
 describe("tope de pasos (paso 4)", () => {
   it("el banco simulado nunca confirma: un agente que espera choca con el tope", async () => {
     const { out, trace } = await call("consultar_banco", { id: "INV-2039" });

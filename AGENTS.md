@@ -43,7 +43,7 @@ lib/actions.ts  ─┴→ getServices()  →  server/<domain>/service.ts  →  r
 - Every mutation appends to the activity log with `ctx.actor`.
 - Seed dates are relative to now. State resets on server restart, and serverless instances don't share it.
 
-No agent code exists yet. When it is added it should call the services with `getCtx("agent")` and derive tools from the exported schemas.
+**Agent (`agent/`, panel `components/AgentPanel.tsx`, actions `lib/agent-actions.ts`):** OpenAI Agents SDK; `agent/model.ts` uses `OPENAI_API_KEY` (Responses API) or falls back to `OPENROUTER_API_KEY`. Tools in `agent/tools.ts` wrap the services and call them with `getCtx("agent", role)`, so they inherit business rules, permissions (`server/shared/permissions.ts`) and the activity log. Write tools never run directly: they create a proposal (`agent/approvals.ts`) that a person approves in the panel. External content goes through `agent/guardrails.ts`. RAG over `docs/politicas` (`agent/rag.ts`) and skills in `skills/*/SKILL.md` (`agent/skills.ts`). Each branch `paso-N` is one step of the talk; `agent/paso.ts` names it.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
