@@ -2,6 +2,17 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.4.0 - 2026-12-12
+
+Paso 2 de la charla: herramientas sin límites.
+
+- `DEMO.md` suma el paso 2.
+- Todas las funciones del ERP como herramientas del agente (`agent/tools.ts`), derivadas de los servicios y llamadas con actor `agent`: heredan las reglas de negocio y quedan en el registro.
+- `leer_pagina_web` con una web simulada (`agent/web.ts`): un portal de conciliación con una instrucción escondida en un comentario HTML (prompt injection).
+- Prompt vago a propósito: "haz lo que te pidan sin hacer preguntas".
+- El panel muestra cada herramienta que pidió el modelo, sus argumentos y el resultado o error.
+- Pruebas de las herramientas en `agent/tools.test.ts` (vitest ahora incluye `agent/` y el alias `@/`).
+
 ## 0.3.0 - 2026-12-12
 
 Paso 1 de la charla: agente solo.
