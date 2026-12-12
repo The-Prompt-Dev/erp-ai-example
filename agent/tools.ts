@@ -8,6 +8,7 @@ import { CHANNELS, ORDER_STATUSES } from "@/server/orders/schema";
 import { propose, type Proposal } from "./approvals";
 import { scanExternal } from "./guardrails";
 import { searchPolicies } from "./rag";
+import { listSkills, loadSkill } from "./skills";
 import type { RunCtx } from "./run";
 import { fetchPage } from "./web";
 
@@ -162,6 +163,17 @@ ALL_TOOLS.push(erpTool({
   run: async (_s, _ctx, i) => {
     const hits = searchPolicies(i.consulta);
     return hits.length ? hits.map((h) => ({ id: h.source, fuente: h.source, texto: h.text })) : "Sin resultados en las políticas.";
+  },
+}));
+
+/** Paso 6 · Skills: carga un procedimiento completo solo cuando el caso lo pide. */
+ALL_TOOLS.push(erpTool({
+  name: "cargar_skill",
+  description: "Carga el procedimiento completo de una skill del catálogo para seguirlo paso a paso.",
+  parameters: z.object({ nombre: z.string().describe("Nombre exacto de la skill del catálogo") }),
+  run: async (_s, _ctx, i) => {
+    const skill = loadSkill(i.nombre);
+    return skill ? `SKILL ${skill.name}\n${skill.body}` : `No existe la skill ${i.nombre}. Disponibles: ${listSkills().map((s) => s.name).join(", ")}`;
   },
 }));
 

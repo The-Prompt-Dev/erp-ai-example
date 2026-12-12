@@ -1,6 +1,6 @@
 /** El paso de la charla que muestra esta rama. Cambia en cada rama paso-N. */
 export const PASO = {
-  n: 5,
-  titulo: "RAG",
-  idea: "Consulta las políticas y cita la fuente. Prueba: «¿Qué hago con la INV-2039?»",
+  n: 6,
+  titulo: "Skills",
+  idea: "Carga procedimientos de negocio cuando los necesita. Prueba: «Gestiona la INV-2034».",
 } as const;

@@ -2,7 +2,22 @@
 
 ERP de demostración para una charla. Sin inicio de sesión y sin base de datos real. Versión **0.2.0** (rediseño visual y de idioma).
 
-**Agente: paso 5 de 6** (rama `paso-5`). El panel derecho es un asistente hecho con el Agents SDK de OpenAI; la key va en `.env.local` (ver `.env.example`). Guion de la demo con los prompts de cada paso: [`DEMO.md`](DEMO.md).
+**Agente en seis pasos.** El panel derecho es un asistente hecho con el Agents SDK de OpenAI (`@openai/agents`). Cada rama `paso-N` muestra un paso de la charla «De cero agente a agente real» y la versión de la app indica el paso:
+
+Guion de la demo con los prompts de cada paso: [`DEMO.md`](DEMO.md).
+
+| Rama | Versión | Paso | Qué agrega |
+|---|---|---|---|
+| `paso-1` | 0.3.0 | Agente solo | Panel lateral y modelo sin herramientas: no ve el ERP. |
+| `paso-2` | 0.4.0 | Herramientas sin límites | Todas las funciones del ERP, web simulada con instrucción escondida y prompt vago. |
+| `paso-3` | 0.5.0 | Permisos | Rol en `Ctx`, permisos revisados en el servicio y herramientas filtradas por rol. |
+| `paso-4` | 0.6.0 | Guardrails | Detector de inyección, aprobación humana para lo que cambia datos y tope de pasos. |
+| `paso-5` | 0.7.0 | RAG | Políticas en `docs/politicas`, búsqueda y citas de la fuente. |
+| `paso-6` | 0.8.0 | Skills | Procedimientos en `skills/*/SKILL.md` que el agente carga cuando los necesita. |
+
+Para ver qué agrega cada paso: `git diff paso-2..paso-3`.
+
+Configuración: copia `.env.example` a `.env.local` y pon `OPENAI_API_KEY` (opcional `AGENT_MODEL`, por defecto `gpt-6-luna`). Sin key, el panel muestra el aviso y el resto del ERP funciona igual. Las pruebas (`npm test`) no llaman al modelo.
 
 Los datos viven en memoria del servidor, detrás de una capa de servicios y repositorios como la de una app real (`server/`, ver `AGENTS.md`). Las páginas y los Server Actions (`lib/actions.ts`) solo llaman a los servicios, que aplican las reglas de negocio: máquina de estados de pedidos, reserva de stock, una factura por pedido, pagar una sola vez, sin cancelar después de enviar. El dinero se guarda en centavos enteros y "Vencida" / "En riesgo" se calculan con la fecha de hoy. "Restablecer datos de demostración" (barra lateral) restaura la semilla (`server/seed.ts`, con fechas relativas a hoy): un pedido en riesgo, tres facturas vencidas y cuatro productos con stock bajo. Cada cambio queda en el registro de actividad, con quién lo hizo (usuario o agente).
 

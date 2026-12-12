@@ -54,4 +54,11 @@ Rama `paso-5` · http://localhost:3005
 
 **Qué decir:** El conocimiento de la empresa se busca y se cita; no se mete entero en el prompt.
 
-Los pasos 6 a 6 están en las ramas siguientes.
+## Paso 6: Skills
+
+Rama `paso-6` · http://localhost:3006
+
+- **Prompt:** «Gestiona la INV-2034»
+  **Qué pasa:** Carga la skill `gestionar-factura-vencida`, sigue el procedimiento y cita la política.
+
+**Qué decir:** La skill dice cómo hacer; el RAG trae qué dice la política.

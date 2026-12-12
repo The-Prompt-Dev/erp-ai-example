@@ -2,6 +2,16 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.8.0 - 2026-12-12
+
+Paso 6 de la charla: skills.
+
+- `DEMO.md` suma el paso 6.
+- Skills en `skills/<nombre>/SKILL.md` (`gestionar-factura-vencida`, `reponer-inventario`), con nombre y descripción en el encabezado.
+- `agent/skills.ts`: el prompt lleva solo el catálogo (una línea por skill) y la herramienta `cargar_skill` trae el procedimiento completo cuando el caso lo pide.
+- README con la tabla de ramas `paso-1` a `paso-6` y la configuración de `OPENAI_API_KEY`; `AGENTS.md` describe la carpeta `agent/`.
+- Todo lo de los pasos 1 a 5 sigue activo.
+
 ## 0.7.0 - 2026-12-12
 
 Paso 5 de la charla: RAG.
