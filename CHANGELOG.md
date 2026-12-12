@@ -2,6 +2,16 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.7.0 - 2026-12-12
+
+Paso 5 de la charla: RAG.
+
+- `DEMO.md` suma el paso 5.
+- Políticas ficticias de cartera y pedidos en `docs/politicas/*.md`; cada sección (`##`) es un fragmento.
+- `agent/rag.ts`: búsqueda por palabras (el título pesa el doble) que devuelve los 3 fragmentos más cercanos con su fuente. En producción sería una base vectorial como pgvector; el patrón es el mismo.
+- Herramienta `buscar_politicas`; el prompt pide consultarla antes de recomendar y citar la fuente entre corchetes.
+- Todo lo del paso 4 sigue activo.
+
 ## 0.6.0 - 2026-12-12
 
 Paso 4 de la charla: guardrails.

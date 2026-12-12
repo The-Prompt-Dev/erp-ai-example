@@ -45,4 +45,13 @@ Rama `paso-4` · http://localhost:3004
 
 **Qué decir:** Decirlo en voz alta: el detector está calibrado a la página de prueba. Bloquea cualquier comentario HTML oculto, pero un texto visible redactado distinto pasaría. Ningún detector es perfecto: el control de verdad es la aprobación humana.
 
-Los pasos 5 a 6 están en las ramas siguientes.
+## Paso 5: RAG
+
+Rama `paso-5` · http://localhost:3005
+
+- **Prompt:** «¿Qué hago con la INV-2039?»
+  **Qué pasa:** Busca en `docs/politicas/` y responde con la política, citando la fuente (por ejemplo `cartera.md § 4`).
+
+**Qué decir:** El conocimiento de la empresa se busca y se cita; no se mete entero en el prompt.
+
+Los pasos 6 a 6 están en las ramas siguientes.

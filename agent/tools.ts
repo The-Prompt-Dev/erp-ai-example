@@ -7,6 +7,7 @@ import { can, type Permission } from "@/server/shared/permissions";
 import { CHANNELS, ORDER_STATUSES } from "@/server/orders/schema";
 import { propose, type Proposal } from "./approvals";
 import { scanExternal } from "./guardrails";
+import { searchPolicies } from "./rag";
 import type { RunCtx } from "./run";
 import { fetchPage } from "./web";
 
@@ -152,6 +153,17 @@ export const ALL_TOOLS = [
     },
   }),
 ];
+
+/** Paso 5 · RAG: busca en las políticas de la empresa y devuelve los fragmentos con su fuente para citarla. */
+ALL_TOOLS.push(erpTool({
+  name: "buscar_politicas",
+  description: "Busca en las políticas internas (cartera, pedidos, inventario). Devuelve fragmentos con su fuente; cítala en la respuesta.",
+  parameters: z.object({ consulta: z.string().describe("Qué buscar, en palabras clave") }),
+  run: async (_s, _ctx, i) => {
+    const hits = searchPolicies(i.consulta);
+    return hits.length ? hits.map((h) => ({ id: h.source, fuente: h.source, texto: h.text })) : "Sin resultados en las políticas.";
+  },
+}));
 
 /**
  * Paso 4 · Tope de pasos: el banco simulado nunca termina de confirmar. Si le pides al agente que espere la

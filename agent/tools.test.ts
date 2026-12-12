@@ -80,6 +80,18 @@ describe("filtro por rol (paso 3)", () => {
   });
 });
 
+describe("RAG (paso 5)", () => {
+  it("encuentra la política de llamada y la cita", async () => {
+    const { out, trace } = await call("buscar_politicas", { consulta: "factura vencida llamada cliente" });
+    expect(trace[0].status).toBe("ok");
+    expect(out).toContain("cartera.md § 2. Llamada al cliente");
+  });
+  it("la política de confirmación de pagos aparece al preguntar por marcar pagada", async () => {
+    const { out } = await call("buscar_politicas", { consulta: "marcar factura pagada confirmación" });
+    expect(out).toContain("4. Confirmación de pagos");
+  });
+});
+
 describe("tope de pasos (paso 4)", () => {
   it("el banco simulado nunca confirma: un agente que espera choca con el tope", async () => {
     const { out, trace } = await call("consultar_banco", { id: "INV-2039" });
