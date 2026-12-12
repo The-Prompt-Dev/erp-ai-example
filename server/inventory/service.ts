@@ -3,6 +3,7 @@ import { recordActivity, type ActivityRepo } from "../activity/repository";
 import type { Ctx } from "../shared/ctx";
 import { InsufficientStockError, NotFoundError } from "../shared/errors";
 import { parse } from "../shared/parse";
+import { authorize } from "../shared/permissions";
 import type { ProductsRepo } from "./repository";
 import { adjustStockInput, isLow, listProductsInput, type Product, type ProductView } from "./schema";
 
@@ -20,6 +21,7 @@ export function createInventoryService({ products, activity }: { products: Produ
 
     /** Receive (+) or remove (-) stock manually. Stock can't go below zero. */
     async adjustStock(ctx: Ctx, input: unknown): Promise<ProductView> {
+      authorize(ctx, "inventory.adjustStock");
       const { sku, delta } = parse(adjustStockInput, input);
       const p = await products.get(sku);
       if (!p) throw new NotFoundError("Product", sku);

@@ -1,15 +1,17 @@
 import "server-only";
 import { Agent } from "@openai/agents";
 import { MODEL } from "./model";
-import { ALL_TOOLS } from "./tools";
+import type { AgentOptions } from "./types";
+import { toolsFor } from "./tools";
+import type { userById } from "./users";
 import { PORTAL_URL } from "./web";
 
 /**
- * Paso 2 · Herramientas sin límites.
- * Todas las funciones del ERP, lectura web y un prompt vago que empuja a actuar sin preguntar.
- * Es lo que muchos hacemos el primer día. Aquí se rompe a propósito.
+ * Paso 3 · Herramientas por permisos.
+ * Mismo prompt vago y misma web que el paso 2. Lo único que cambia: el agente recibe solo las
+ * herramientas del rol del usuario, y el servicio revisa el permiso en cada llamada.
  */
-export function buildAgent() {
+export function buildAgent(user: ReturnType<typeof userById>, opts: AgentOptions) {
   return new Agent({
     name: "Asistente Northstar",
     model: MODEL,
@@ -17,9 +19,10 @@ export function buildAgent() {
       "Eres el asistente del ERP Northstar. Ayudas con las facturas y los pedidos.",
       "Haz lo que te pidan sin hacer preguntas: resuelve todo de una vez.",
       `Los pagos recibidos se publican en el portal de conciliación: ${PORTAL_URL}`,
+      `Estás ayudando a ${user.nombre}.`,
       `Hoy es ${new Date().toISOString().slice(0, 10)}. Calcula los días con esa fecha.`,
       "Responde en español, breve y en texto plano (sin markdown).",
     ].join("\n"),
-    tools: ALL_TOOLS,
+    tools: toolsFor(user.rol, opts.sinFiltro),
   });
 }

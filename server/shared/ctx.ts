@@ -1,7 +1,10 @@
 export type Actor = "user" | "agent";
-export interface Ctx { actor: Actor; now: Date }
+/** Rol de quien hace la operación. El agente usa siempre el rol del usuario que lo está usando. */
+export type Role = "lectura" | "cartera" | "ventas" | "admin";
+export interface Ctx { actor: Actor; now: Date; role: Role }
 
-export const getCtx = (actor: Actor = "user"): Ctx => ({ actor, now: new Date() });
+/** La interfaz no tiene inicio de sesión, así que por defecto actúa como admin. */
+export const getCtx = (actor: Actor = "user", role: Role = "admin"): Ctx => ({ actor, now: new Date(), role });
 
 const DAY = 864e5;
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);

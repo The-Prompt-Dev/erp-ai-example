@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { streamAgent } from "@/lib/agent-stream";
 import type { ChatMessage, TraceEntry } from "@/agent/types";
+import { USERS } from "@/agent/users";
 
 interface Turn extends ChatMessage { trace?: TraceEntry[]; error?: string }
 interface Props { paso: { n: number; titulo: string; idea: string }; model: string }
@@ -33,6 +34,8 @@ export default function AgentPanel({ paso, model }: Props) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [live, setLive] = useState<TraceEntry[]>([]); // pasos que llegan mientras el agente trabaja
   const [text, setText] = useState("");
+  const [userId, setUserId] = useState<string>("admin");
+  const [sinFiltro, setSinFiltro] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
   const end = useRef<HTMLDivElement>(null);
@@ -47,7 +50,7 @@ export default function AgentPanel({ paso, model }: Props) {
     setText("");
     setLive([]);
     start(async () => {
-      const out = await streamAgent({ history: history.filter((t) => t.text).map(({ role, text }) => ({ role, text })) }, (step) => setLive((l) => [...l, step]));
+      const out = await streamAgent({ history: history.filter((t) => t.text).map(({ role, text }) => ({ role, text })), opts: { userId, sinFiltro } }, (step) => setLive((l) => [...l, step]));
       setTurns([...history, { role: "assistant", text: out.reply, trace: out.trace, error: out.error }]);
       router.refresh();
     });
@@ -63,6 +66,18 @@ export default function AgentPanel({ paso, model }: Props) {
         </div>
         <p className="agent-sub"><strong>{paso.titulo}.</strong> {paso.idea}</p>
         <p className="agent-model">{model}</p>
+        <div className="agent-who">
+          <label>
+            Usuario{" "}
+            <select value={userId} onChange={(e) => setUserId(e.target.value)} disabled={pending}>
+              {USERS.map((u) => <option key={u.id} value={u.id}>{u.nombre} · {u.rol}</option>)}
+            </select>
+          </label>
+          <label className="agent-check">
+            <input type="checkbox" checked={sinFiltro} onChange={(e) => setSinFiltro(e.target.checked)} disabled={pending} />
+            Mostrarle al modelo todas las herramientas
+          </label>
+        </div>
       </header>
 
       <div className="agent-log" aria-live="polite">

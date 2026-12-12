@@ -6,6 +6,7 @@ import type { InvoicesRepo } from "../invoices/repository";
 import { dayOffset, today, type Ctx } from "../shared/ctx";
 import { ConflictError, InsufficientStockError, InvalidTransitionError, NotFoundError, ValidationError } from "../shared/errors";
 import { parse } from "../shared/parse";
+import { authorize } from "../shared/permissions";
 import type { OrdersRepo } from "./repository";
 import {
   createOrderInput, listOrdersInput, orderIdInput, orderTotalCents, setStatusInput, TRANSITIONS,
@@ -47,6 +48,7 @@ export function createOrdersService(r: Deps) {
 
   /** Only before shipping and never with a paid invoice. Restocks the lines and voids an unpaid invoice. */
   async function cancel(ctx: Ctx, input: unknown): Promise<OrderView> {
+    authorize(ctx, "orders.cancel");
     const { id } = parse(orderIdInput, input);
     const order = await mustGet(id);
     if (!TRANSITIONS[order.status].includes("Cancelled")) throw new InvalidTransitionError(order.status, "Cancelled");
@@ -86,6 +88,7 @@ export function createOrdersService(r: Deps) {
 
     /** Creates a Pending order at current product prices and reserves stock for every line (all or nothing). */
     async create(ctx: Ctx, input: unknown): Promise<OrderView> {
+      authorize(ctx, "orders.create");
       const { customerId, channel, dueDate, lines } = parse(createOrderInput, input);
       if (!(await r.customers.get(customerId))) throw new NotFoundError("Customer", customerId);
 
@@ -117,6 +120,7 @@ export function createOrdersService(r: Deps) {
     },
 
     async setStatus(ctx: Ctx, input: unknown): Promise<OrderView> {
+      authorize(ctx, "orders.setStatus");
       const { id, status } = parse(setStatusInput, input);
       if (status === "Cancelled") return cancel(ctx, { id });
       const order = await mustGet(id);

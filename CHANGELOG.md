@@ -2,6 +2,18 @@
 
 Formato basado en SemVer. Cada entrada lleva la fecha de la versión.
 
+## 0.5.0 - 2026-12-12
+
+Paso 3 de la charla: herramientas por permisos.
+
+- `DEMO.md` suma el paso 3. `sinFiltro` documentado como opción solo para la demo.
+- `Ctx` lleva `role` (`lectura`, `cartera`, `ventas`, `admin`). La interfaz, sin inicio de sesión, sigue actuando como `admin`.
+- Permisos en el servicio (`server/shared/permissions.ts`, `authorize`): toda operación que cambia datos revisa el rol y lanza `ForbiddenError`, venga de la interfaz o del agente.
+- El agente recibe solo las herramientas del rol del usuario (`toolsFor`) y llama a los servicios con ese rol.
+- Panel: selector de usuario de demostración (`agent/users.ts`) y la opción de mostrarle al modelo todas las herramientas, para ver que el servicio igual responde "Forbidden".
+- Mismo prompt vago y misma web que el paso 2: lo único que cambia son los permisos.
+- Pruebas de permisos en servicios y del filtro por rol.
+
 ## 0.4.0 - 2026-12-12
 
 Paso 2 de la charla: herramientas sin límites.

@@ -6,6 +6,7 @@ import { orderTotalCents } from "../orders/schema";
 import { dayOffset, today, type Ctx } from "../shared/ctx";
 import { ConflictError, NotFoundError } from "../shared/errors";
 import { parse } from "../shared/parse";
+import { authorize } from "../shared/permissions";
 import type { InvoicesRepo } from "./repository";
 import { createInvoiceInput, invoiceIdInput, invoiceStatus, listInvoicesInput, type Invoice, type InvoiceView } from "./schema";
 
@@ -37,6 +38,7 @@ export function createInvoicesService(r: Deps) {
 
     /** One invoice per order, for the order total, due in 14 days. Not for cancelled orders. */
     async create(ctx: Ctx, input: unknown): Promise<InvoiceView> {
+      authorize(ctx, "invoices.create");
       const { orderId } = parse(createInvoiceInput, input);
       const order = await r.orders.get(orderId);
       if (!order) throw new NotFoundError("Order", orderId);
@@ -53,6 +55,7 @@ export function createInvoicesService(r: Deps) {
     },
 
     async markPaid(ctx: Ctx, input: unknown): Promise<InvoiceView> {
+      authorize(ctx, "invoices.markPaid");
       const { id } = parse(invoiceIdInput, input);
       const inv = await r.invoices.get(id);
       if (!inv) throw new NotFoundError("Invoice", id);
